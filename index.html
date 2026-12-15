@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawback Bughouse</title>
+<meta name="claude:search" content="Deals secret drawback cards for a four-player bughouse chess game. Each player picks a difficulty from Very Easy to Very Hard, peeks at their own card and keeps it hidden. Two chessboards with four face-down cards, house rules, and a searchable list of every card. Similar to Drawback Chess, for bughouse (Siamese chess, tandem chess).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+/* VOICE a game night tool
+   IDEA two vinyl boards side by side with a face-down card in front of each player
+   PICTURE the boards and cards themselves
+   COLOUR maroon vinyl board on pink, white cards, blue team and yellow team
+   TYPE Archivo 800 + Archivo
+   LAYOUT title and deal controls, then two boards side by side; boards stack on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#f6d5dc,#2a0813);--ink:light-dark(#350818,#fdeaee);--soft:light-dark(#6f3347,#dba9b7);--card:light-dark(#ffffff,#42101f);--line:light-dark(#d9a3b0,#74304a);--sq1:light-dark(#8a1a3c,#6b1430);--sq2:light-dark(#eeb4c1,#92405a);--go:light-dark(#350818,#fdeaee);--goink:light-dark(#ffffff,#350818);--blue:#1b4fb8;--yellow:#ffc933}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1160px;margin:0 auto;padding:24px max(4vw,16px)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0}
+h2{font-size:26px;line-height:1.1;font-weight:800;margin:0 0 14px}
+p{margin:0 0 10px;max-width:68ch}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button,select,input[type=text],input[type=search]{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:var(--go);color:var(--goink);border-color:var(--go);padding-inline:22px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.top p{margin:6px 0 0;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row label{display:grid;font-size:14px;gap:2px}
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.board{padding:22px;border-radius:10px;display:grid;grid-auto-rows:1fr;gap:34px;background:conic-gradient(var(--sq1) 25%,var(--sq2) 0 50%,var(--sq1) 0 75%,var(--sq2) 0) 0 0/84px 84px;border:8px solid var(--card)}
+.seat{background:var(--card);border-radius:10px;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr;box-shadow:0 3px 0 rgb(0 0 0/.28);min-height:262px}
+.team{display:flex;justify-content:space-between;gap:8px;padding:7px 14px;font-weight:600;font-size:14px}
+.blue .team{background:var(--blue);color:#fff}
+.yellow .team{background:var(--yellow);color:#2b1d00}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.5em);gap:8px;padding:10px 14px 0}
+.who input,.who select{width:100%}
+.face{padding:10px 14px 14px;display:grid;align-content:start;gap:8px}
+.back{min-height:112px;height:100%;width:100%;border:0;border-radius:8px;font-weight:800;font-size:18px;color:#fff;background:repeating-linear-gradient(45deg,#8a1a3c 0 10px,#741431 10px 20px)}
+.face:has(.back){align-content:stretch}
+.face h3{margin:2px 0 0;font-size:21px;line-height:1.15;font-weight:800}
+.face p{margin:0}
+.small{font-size:14px;color:var(--soft)}
+.face .row{margin-top:2px}
+.under{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:16px}
+.under label,.opts label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:0 22px}
+.rules{columns:2;column-gap:40px;padding-left:20px;margin:0}
+.rules li{break-inside:avoid;margin-bottom:10px}
+section{border-top:2px solid var(--line);padding-top:26px;margin-top:34px}
+.find{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.find input{flex:1 1 220px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,12em);gap:2px 20px;padding:11px 0;border-bottom:1px solid var(--line)}
+.list b{font-weight:800}
+footer{margin-top:30px;color:var(--soft);font-size:14px}
+a{color:inherit}
+@media(max-width:900px){.board{padding:14px}.who{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.tables{grid-template-columns:minmax(0,1fr)}.board{gap:22px;grid-auto-rows:auto}.seat{min-height:0}.who{grid-template-columns:minmax(0,1fr) minmax(0,8.5em)}.back{min-height:76px}.rules{columns:1}.list li{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.dealt .seat{animation:in .28s ease-out both}.dealt .board:nth-child(2) .seat{animation-delay:.08s}@keyframes in{from{transform:translateY(-14px) rotate(-1deg)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Drawback Bughouse</h1>
+      <p>Everyone gets a secret handicap. Pass the phone around and peek at your own.</p>
+    </div>
+    <div class="row">
+      <label for="all">Everyone's difficulty<select id="all"></select></label>
+      <button class="go" id="deal">Deal new cards</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="tables" id="tables"></div>
+    <div class="under">
+      <button id="show">Game over: show all cards</button>
+      <button id="undo" hidden>Bring back the last deal</button>
+      <div class="opts" id="opts">
+        <label><input type="checkbox" id="kept" checked>Originals</label>
+        <label><input type="checkbox" id="moved" checked>Originals at a new level</label>
+        <label><input type="checkbox" id="new" checked>New for bughouse</label>
+        <label><input type="checkbox" id="online">Playing online (skip in-person cards)</label>
+      </div>
+    </div>
+
+    <section>
+      <h2>House rules</h2>
+      <ol class="rules">
+        <li><b>Normal bughouse, but you win by capturing the king.</b> There's no checkmate, and you're allowed to leave your king in check. If either board is won, that team wins.</li>
+        <li><b>Breaking a "you lose" card loses for your team.</b> Say so as soon as it happens.</li>
+        <li><b>Keep your card secret from the other team.</b> You can tell your partner, but the other team can hear you.</li>
+        <li><b>A drop counts as a move.</b> If you can't move to a square, or can't move a type of piece, you can't drop there or drop that type either, unless your card says so.</li>
+        <li><b>A drop has no direction or distance, and it's never a capture.</b> Cards about those ignore drops unless they say otherwise.</li>
+        <li><b>"If you can, you must" only means moves on the board.</b> You're never forced to drop unless your card says so.</li>
+        <li><b>Forced captures never force your king.</b></li>
+        <li><b>Limits on capturing include the king,</b> unless your card says otherwise. If your bishops can't capture, they can't take a king.</li>
+        <li><b>No allowed move?</b> Wait on your own clock for your partner to send you something. You only lose if your time runs out.</li>
+        <li><b>"Next to" means all eight squares around it.</b> Ranks count from your own side unless the card names a square or a number.</li>
+        <li><b>Broke your own card by accident?</b> Take the move back if your opponent hasn't moved yet. After that, your team loses.</li>
+        <li><b>One swap each.</b> If you can't stand your card, swap it once before the clocks start.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>All the cards</h2>
+      <div class="find">
+        <select id="view" aria-label="Which list"></select>
+        <select id="lvl" aria-label="Difficulty"></select>
+        <input type="search" id="q" placeholder="Search names and rules" aria-label="Search names and rules">
+      </div>
+      <p class="small" id="count"></p>
+      <ul class="list" id="list"></ul>
+    </section>
+  </main>
+  <footer>Based on <a href="https://www.drawbackchess.com">Drawback Chess</a>. Bughouse levels are my judgment, not measured from games.</footer>
+</div>
+
+<script src="original.js"></script>
+<script src="new.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const any = t => t.replace(/\{(\w+)\}/g, (_, k) => ROLLS[k].any);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const roll = t => t.replace(/\{(\w+)\}/g, (_, k) => pick(ROLLS[k].pick));
+
+// Partners sit side by side with opposite colors: yellow along the top, blue along the bottom.
+const SEATS = [
+  { board: 1, color: 'Black', team: 'yellow' },
+  { board: 1, color: 'White', team: 'blue' },
+  { board: 2, color: 'White', team: 'yellow' },
+  { board: 2, color: 'Black', team: 'blue' },
+];
+const KEY = 'drawback-bughouse';
+const FILTERS = ['kept', 'moved', 'new', 'online'];
+let state = { names: ['', '', '', ''], levels: ['2', '2', '2', '2'], cards: [null, null, null, null], filters: { kept: true, moved: true, new: true, online: false } };
+let last = null, open = -1, showAll = false, armed = false, hadSave = false;
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s && s.cards && s.cards.length === 4) { state = { ...state, ...s }; hadSave = true; }
+} catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+const levelOptions = chosen => [['none', 'No drawback'], ...LEVELS.map((l, i) => [String(i), l]), ['any', 'Any level']]
+  .map(([v, l]) => `<option value="${v}"${v === chosen ? ' selected' : ''}>${l}</option>`).join('');
+
+const pool = level => DECK.filter(d => (level === 'any' || d.level === +level) && state.filters[d.kind] && !(state.filters.online && d.inPerson));
+
+// Never gives two players the same card, and avoids the cards in `skip` when it can.
+function draw(seat, skip = []) {
+  const level = state.levels[seat];
+  if (level === 'none') return { none: true };
+  const used = state.cards.filter((c, i) => c && i !== seat).map(c => c.name);
+  const free = pool(level).filter(d => !used.includes(d.name));
+  const fresh = free.filter(d => !skip.includes(d.name));
+  const d = pick(fresh.length ? fresh : free);
+  return d ? { name: d.name, level: d.level, rule: roll(d.rule), swapped: false } : { empty: true };
+}
+
+function deal(levels = state.levels) {
+  const before = state.cards.filter(Boolean).map(c => c.name);
+  last = state.cards.some(Boolean) ? { cards: state.cards, levels: state.levels } : null;
+  state.levels = [...levels];
+  state.cards = [null, null, null, null];
+  SEATS.forEach((_, i) => { state.cards[i] = draw(i, before); });
+  closeAll(); save(); render();
+  $('tables').classList.remove('dealt'); void $('tables').offsetWidth; $('tables').classList.add('dealt');
+}
+
+const closeAll = () => { open = -1; showAll = false; armed = false; };
+
+function face(i) {
+  const c = state.cards[i];
+  if (!c) return '';
+  if (c.none) return `<h3>No drawback</h3><p>Play normally.</p>`;
+  if (c.empty) return `<h3>No card</h3><p>No cards match this level and the boxes below. Check another box or change the level.</p>`;
+  if (!showAll && open !== i) return `<button class="back" data-peek="${i}">Peek${state.names[i].trim() ? ` (${esc(state.names[i].trim())} only)` : ''}</button>`;
+  return `<h3>${esc(c.name)}</h3><p>${esc(c.rule)}</p><p class="small">${LEVELS[c.level]}</p>` +
+    (showAll ? '' : `<div class="row"><button data-hide="${i}">Hide</button>${c.swapped ? '' : `<button data-swap="${i}">Swap once</button>`}</div>`);
+}
+
+function render() {
+  $('tables').innerHTML = [1, 2].map(b => `<div class="board">` + SEATS.map((s, i) => s.board !== b ? '' :
+    `<div class="seat ${s.team}">
+      <div class="team"><span>${s.color}, board ${b}</span><span>${s.team === 'blue' ? 'Blue' : 'Yellow'} team</span></div>
+      <div class="who"><input type="text" id="name${i}" data-name="${i}" maxlength="24" placeholder="Name" aria-label="Name for ${s.color}, board ${b}" value="${esc(state.names[i])}" autocomplete="off">
+      <select id="level${i}" data-level="${i}" aria-label="Difficulty for ${s.color}, board ${b}">${levelOptions(state.levels[i])}</select></div>
+      <div class="face" id="face${i}">${face(i)}</div>
+    </div>`).join('') + `</div>`).join('');
+  buttons();
+}
+function faces() { SEATS.forEach((_, i) => { $('face' + i).innerHTML = face(i); }); buttons(); }
+function buttons() {
+  $('show').textContent = showAll ? 'Hide all cards' : armed ? 'Sure? This shows everyone\'s card' : 'Game over: show all cards';
+  $('undo').hidden = !last;
+  $('all').value = state.levels.every(l => l === state.levels[0]) ? state.levels[0] : '';
+}
+
+$('tables').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  armed = false;
+  if (b.dataset.peek) open = +b.dataset.peek;
+  if (b.dataset.hide) open = -1;
+  if (b.dataset.swap) {
+    const i = +b.dataset.swap, old = state.cards[i].name;
+    const next = draw(i, [old]);
+    state.cards[i] = { ...next, swapped: true }; save();
+  }
+  faces();
+});
+$('tables').addEventListener('input', e => {
+  if (e.target.dataset.name) { state.names[+e.target.dataset.name] = e.target.value; save(); faces(); }
+});
+$('tables').addEventListener('change', e => {
+  if (!e.target.dataset.level) return;
+  const i = +e.target.dataset.level;
+  state.levels[i] = e.target.value;
+  state.cards[i] = draw(i, state.cards[i] ? [state.cards[i].name] : []);
+  closeAll(); save(); faces();
+});
+$('all').innerHTML = `<option value="" disabled>Mixed</option>` + levelOptions('');
+$('all').addEventListener('change', e => { deal(state.levels.map(() => e.target.value)); });
+$('deal').addEventListener('click', () => deal());
+$('undo').addEventListener('click', () => { state.cards = last.cards; state.levels = last.levels; last = null; closeAll(); save(); render(); });
+$('show').addEventListener('click', () => {
+  if (showAll) closeAll(); else if (armed) { closeAll(); showAll = true; } else armed = true;
+  faces();
+});
+FILTERS.forEach(f => {
+  $(f).checked = state.filters[f];
+  $(f).addEventListener('change', e => { state.filters[f] = e.target.checked; save(); });
+});
+
+// ---- card lists
+$('view').innerHTML = `<option value="deck">Bughouse deck</option><option value="original">Original list, with verdicts</option>`;
+$('lvl').innerHTML = `<option value="all">All levels</option>` + LEVELS.map((l, i) => `<option value="${i}">${l}</option>`).join('');
+function list() {
+  const deck = $('view').value === 'deck', lvl = $('lvl').value, q = $('q').value.trim().toLowerCase();
+  const all = (deck ? DECK : ORIGINAL).map(d => {
+    const level = deck ? d.level : d.from;
+    const note = deck
+      ? (d.kind === 'new' ? 'New' : d.kind === 'moved' ? `Was ${LEVELS[d.from]}` : 'Original') + (d.inPerson ? ', in person only' : '')
+      : (d.verdict === KEEP ? 'Kept' : d.verdict === CUT ? 'Cut' : `Moved to ${LEVELS[d.verdict]}`) + (d.why ? `. ${d.why}` : '');
+    const score = deck ? '' : d.score === null ? ' (level is a guess)' : ` (${d.score}/100)`;
+    return { name: d.name, level, rule: any(d.rule), note, score };
+  }).sort((a, b) => a.level - b.level);
+  const hits = all.filter(d => (lvl === 'all' || d.level === +lvl) && (!q || (d.name + ' ' + d.rule).toLowerCase().includes(q)));
+  $('count').textContent = hits.length ? `${hits.length} of ${all.length} cards` : 'No cards match that search.';
+  $('list').innerHTML = hits.map(d => `<li><div><b>${esc(d.name)}</b><br><span class="small">${LEVELS[d.level]}${d.score}</span></div><div>${esc(d.rule)}</div><div class="small">${esc(d.note)}</div></li>`).join('');
+}
+['view', 'lvl'].forEach(id => $(id).addEventListener('change', list));
+$('q').addEventListener('input', list);
+
+list();
+if (hadSave) render(); else deal();
+}
+</script>
+</body>
+</html>
