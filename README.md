@@ -2,7 +2,7 @@
 
 [Drawback Chess](https://www.drawbackchess.com), but for bughouse. Four players each get a secret drawback at a difficulty they pick: Very Easy, Easy, Medium, Hard or Very Hard. You play on real boards (or any bughouse site) and this deals the cards.
 
-Open `index.html` in a browser. It works offline.
+**[Play it here](https://ajthakkar.github.io/drawback-bughouse/)**, or download the repo and open `index.html`.
 
 ## The cards
 
